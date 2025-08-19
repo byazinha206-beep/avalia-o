@@ -1,0 +1,164 @@
+import os
+
+# =========================================
+# CLASSES DE PRODUTO
+# =========================================
+
+class Produto:
+    _id_counter = 1
+
+    def __init__(self, name: str, preco: float):
+        self.id = Produto._id_counter
+        Produto._id_counter += 1
+        self.name = name
+        self.preco = preco
+
+    def __str__(self):
+        return f"ID: {self.id} | Nome: {self.name} | Preço: R${self.preco:.2f}"
+
+
+class Eletronico(Produto):
+    def __init__(self, name: str, preco: float, garantia_meses: int):
+        super().__init__(name, preco)
+        self.garantia_meses = garantia_meses
+
+    def __str__(self):
+        return f"Eletrônico -> {super().__str__()} | Garantia: {self.garantia_meses} meses"
+
+
+class Comida(Produto):
+    def __init__(self, name: str, preco: float, data_validade: str):
+        super().__init__(name, preco)
+        self.data_validade = data_validade
+
+    def __str__(self):
+        return f"Comida -> {super().__str__()} | Validade: {self.data_validade}"
+
+
+# =========================================
+# EXCEÇÃO PERSONALIZADA
+# =========================================
+
+class ProductNotFoundError(Exception):
+    def __init__(self, product_identifier: str):
+        super().__init__(f"Erro: Produto com identificador '{product_identifier}' não foi encontrado no inventário.")
+
+
+# =========================================
+# CLASSE INVENTÁRIO
+# =========================================
+
+class Inventario:
+    def __init__(self):
+        self.__produtos = []
+
+    def add_product(self, produto: Produto):
+        self.__produtos.append(produto)
+
+    def remove_product(self, product_id: int):
+        for produto in self.__produtos:
+            if produto.id == product_id:
+                self.__produtos.remove(produto)
+                return
+        raise ProductNotFoundError(product_id)
+
+    def list_products(self):
+        if not self.__produtos:
+            print("Nenhum produto cadastrado no momento.")
+        else:
+            print("\n--- Produtos cadastrados ---\n")
+            for produto in self.__produtos:
+                print(produto)
+
+    def get_product(self, product_id: int):
+        for produto in self.__produtos:
+            if produto.id == product_id:
+                return produto
+        raise ProductNotFoundError(product_id)
+
+
+# =========================================
+# FUNÇÃO PRINCIPAL (MENU DO SISTEMA)
+# =========================================
+
+def menu():
+    inventario = Inventario()
+
+    while True:
+        os.system("cls" if os.name == "nt" else "clear")
+        print("=== Sistema de Inventário - FastStock ===\n")
+        print("1. Adicionar Produto")
+        print("2. Remover Produto")
+        print("3. Listar Produtos")
+        print("4. Sair do Sistema")
+        print("\n----------------------------------------")
+        opcao = input("Selecione uma opção: ")
+
+        # Opção 1: Adicionar produto
+        if opcao == "1":
+            os.system("cls" if os.name == "nt" else "clear")
+            print("=== Adicionar Produto ===\n")
+            tipo = input("Tipo (E - Eletrônico / C - Comida): ").strip().upper()
+            nome = input("Nome do produto: ")
+            try:
+                preco = float(input("Preço (R$): "))
+
+                if tipo == "E":
+                    garantia = int(input("Garantia (em meses): "))
+                    produto = Eletronico(nome, preco, garantia)
+                elif tipo == "C":
+                    validade = input("Data de validade (dd/mm/aaaa): ")
+                    produto = Comida(nome, preco, validade)
+                else:
+                    print("\n⚠️ Tipo inválido. Produto não foi adicionado.")
+                    input("\nPressione Enter para continuar...")
+                    continue
+
+                inventario.add_product(produto)
+                print(f"\n✅ Produto adicionado com sucesso! (ID: {produto.id})")
+            except ValueError:
+                print("\n⚠️ Erro: Valor inserido inválido. Produto não adicionado.")
+            input("\nPressione Enter para continuar...")
+
+        # Opção 2: Remover produto
+        elif opcao == "2":
+            os.system("cls" if os.name == "nt" else "clear")
+            print("=== Remover Produto ===\n")
+            try:
+                product_id = int(input("Informe o ID do produto a ser removido: "))
+                inventario.remove_product(product_id)
+                print("\n✅ Produto removido com sucesso!")
+            except ValueError:
+                print("\n⚠️ Erro: O ID deve ser um número inteiro.")
+            except ProductNotFoundError as e:
+                print(f"\n{e}")
+            input("\nPressione Enter para continuar...")
+
+        # Opção 3: Listar produtos
+        elif opcao == "3":
+            os.system("cls" if os.name == "nt" else "clear")
+            print("=== Lista de Produtos ===")
+            inventario.list_products()
+            print("\n--- Fim da lista ---")
+            input("\nPressione Enter para continuar...")
+
+        # Opção 4: Sair do programa
+        elif opcao == "4":
+            os.system("cls" if os.name == "nt" else "clear")
+            print("=== Sistema de Inventário ===\n")
+            print("Obrigado por utilizar o FastStock!")
+            print("Tenha um excelente dia! 👋")
+            break
+
+        # Opção inválida
+        else:
+            print("\n⚠️ Opção inválida. Por favor, selecione uma das opções do menu.")
+            input("\nPressione Enter para continuar...")
+
+
+# =========================================
+# EXECUÇÃO DO PROGRAMA
+# =========================================
+
+if __name__ == "__main__":
+    menu()
